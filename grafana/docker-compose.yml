@@ -1,4 +1,4 @@
-# Authkey should advertise tags: `funnel`
+# Authkey should advertise tags: `funnel`, 'grafana'
 
 # To bring the tailscale funnel online:
 # 1. docker compose up (no -d)

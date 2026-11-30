@@ -15,6 +15,7 @@ declare -A applications=( \
 	["grafana"]="grafana-data" \
 	["immich"]="postgres-data" \
 	["logs"]="" \
+	["logstorage"]="postgres-data" \
 	["matrix"]="continuwuity-data" \
 	["pocorgtfo"]="" \
 	["powerdata"]="" \

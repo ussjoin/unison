@@ -1,0 +1,44 @@
+# Authkey needs to tag `logstorage`
+
+# If setting up for the first time, you must set POSTGRES_PASSWORD
+# to the correct password for the new "postgres" superuser.
+# After first boot, you can change it back to "fake" or similar; the
+# documentation says it must not simply be unset, however.
+
+# Disabling "trust" authentication for local connections is always a good idea,
+# but completely critical when Tailscale connects from "inside" the Postgres
+# container (as in this example); without the POSTGRES_INITDB_ARGS line,
+# on first startup, Postgres will enable "trust" auth and then anyone
+# connecting over Tailscale will not need a password. This is suboptimal.
+
+services:
+  logstorage:
+    image: postgres:19-alpine
+    shm_size: 128mb
+    hostname: logstorage
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    restart: on-failure
+    environment:
+      POSTGRES_PASSWORD: "fake" 
+      POSTGRES_INITDB_ARGS: "--auth=scram-sha-256" # disables "trust" auth for local connections
+  tailscaled:
+    image: tailscale/tailscale
+    container_name: tailscaled-logstorage
+    restart: always
+    depends_on:
+      - logstorage
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTHKEY=${TS_AUTHKEY:-bad_auth_key}
+    volumes:
+      - /dev/net/tun:/dev/net/tun
+      - tailscale-data:/var/lib/tailscale
+    network_mode: "service:logstorage"
+
+volumes:
+  postgres-data:
+    name: "logstorage_postgres-data"
+  tailscale-data:
+    name: "logstorage_tailscale-data"
+
