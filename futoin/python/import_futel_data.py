@@ -54,7 +54,10 @@ def write_data(somedata):
             )
         ) as writer:
             ret = writer.write(bucket=INFLUXDB_BUCKET, record=records)
-            print(f"Return value from write: {ret}")
+            if ret:
+                print(f"Attempted to write {len(records)} records. Some kind of error; here was the return value from write: {ret}")
+            else:
+                print(f"Wrote {len(records)} records. Success.")
             
 if __name__ == "__main__":
     # for year in range(2022, 2026):
