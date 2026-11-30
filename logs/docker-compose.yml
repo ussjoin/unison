@@ -1,0 +1,30 @@
+# Authkey needs to tag `logs'
+
+services:
+  syslogng:
+    image: balabit/syslog-ng:latest
+    container_name: syslogng
+    hostname: logs
+    restart: always
+    ports:
+      - 514:514
+      - 601:601
+    volumes:
+      - ./syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
+  tailscaled:
+    image: tailscale/tailscale
+    container_name: tailscaled-syslogng
+    restart: always
+    depends_on:
+      - syslogng
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTHKEY=${TS_AUTHKEY:-bad_auth_key}
+    volumes:
+      - /dev/net/tun:/dev/net/tun
+      - tailscale-data:/var/lib/tailscale
+    network_mode: "service:syslogng"
+
+volumes:
+  tailscale-data:
+    name: "logs_tailscale-data"
