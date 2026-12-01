@@ -1,14 +1,22 @@
 # Authkey needs to tag `logs'
-
+# This docker-compose.yml needs an associated .env file
+#
 services:
   syslogng:
     image: balabit/syslog-ng:latest
     container_name: syslogng
     hostname: logs
     restart: always
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Los_Angeles
+      - SYSLOG_NG_POSTGRES_USER=${SYSLOG_NG_POSTGRES_USER}
+      - SYSLOG_NG_POSTGRES_PASSWORD=${SYSLOG_NG_POSTGRES_PASSWORD}
     ports:
       - 514:514
       - 601:601
+      - 6514:6514
     volumes:
       - ./syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
   tailscaled:
