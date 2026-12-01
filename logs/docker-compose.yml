@@ -3,7 +3,7 @@
 #
 services:
   syslogng:
-    image: balabit/syslog-ng:latest
+    image: lscr.io/linuxserver/syslog-ng:latest
     container_name: syslogng
     hostname: logs
     restart: always
@@ -18,7 +18,7 @@ services:
       - 601:601
       - 6514:6514
     volumes:
-      - ./syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
+      - ./syslog-ng.conf:/config/syslog-ng.conf
   tailscaled:
     image: tailscale/tailscale
     container_name: tailscaled-syslogng
