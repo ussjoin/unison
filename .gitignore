@@ -1,3 +1,4 @@
 complex-backup
 backups
 *.swp
+sftp-config.json
