@@ -210,6 +210,7 @@ port = 6167
 # configured to do so.
 #
 #dns_cache_entries = 32768
+dns_cache_entries = 0 # https://continuwuity.org/guides/dns#further-steps
 
 # Minimum time-to-live in seconds for entries in the DNS cache. The
 # default may appear high to most administrators; this is by design as the
@@ -281,7 +282,7 @@ query_over_tcp_only = true
 # the AAAA record contents even if the AAAA record is successful instead
 # of the A record.
 #
-#ip_lookup_strategy = 5
+ip_lookup_strategy = 1
 
 # Max request size for file uploads in bytes. Defaults to 20MB.
 #

@@ -20,6 +20,11 @@ services:
     volumes:
       - continuwuity-data:/var/lib/continuwuity
       - ./continuwuity-config/continuwuity.toml:/etc/continuwuity.toml
+      - ./continuwuity-config/continuwuity-resolv.conf:/etc/resolv.conf:ro
+    networks:
+      - uwudns
+    depends_on:
+      - unbound
     environment:
       CONTINUWUITY_SERVER_NAME: ussjoin.com
       CONTINUWUITY_DATABASE_PATH: /var/lib/continuwuity
@@ -34,6 +39,20 @@ services:
       #CONTINUWUITY_LOG: warn,state_res=warn
       CONTINUWUITY_ADDRESS: 0.0.0.0
       CONTINUWUITY_CONFIG: '/etc/continuwuity.toml' # Uncomment if you mapped config toml above
+  unbound:
+    image: docker.io/madnuttah/unbound:latest
+    restart: always
+    volumes:
+      - ./unbound-config/unbound.conf:/usr/local/unbound/unbound.conf
+    networks:
+      uwudns:
+        ipv4_address: 10.10.10.20
+    healthcheck:
+      test: /usr/local/unbound/sbin/healthcheck.sh
+      interval: 60s
+      retries: 5
+      start_period: 15s
+      timeout: 30s
   tailscaled:
     image: tailscale/tailscale:latest
     container_name: tailscaled-continuwuity
@@ -52,4 +71,10 @@ volumes:
     name: "matrix_tailscale-data"
   continuwuity-data:
     name: "matrix_continuwuity-data"
+networks:
+  uwudns:
+    ipam:
+      driver: default
+      config:
+        - subnet: "10.10.10.0/24"
 
