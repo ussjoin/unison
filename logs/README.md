@@ -52,3 +52,55 @@ sudo systemctl daemon-reload
 sudo systemctl restart docker
 # Then bring back all running containers
 ```
+
+
+## How to configure a new host to send data and be a local relay:
+
+```bash
+sudo apt install -y syslog-ng
+
+sudo mv /etc/syslog-ng/syslog-ng.conf /etc/syslog-ng/syslog-ng.conf.bak
+sudo vim /etc/syslog-ng/syslog-ng.conf
+
+### Paste in:
+@version: 4.2
+@include "scl.conf"
+
+source s_internal {
+    internal();
+};
+source s_system {
+    system();
+};
+source s_network {
+    # 514, both TCP and UDP, for RFC-3164 (BSD-syslog) formatted traffic
+    # 601 TCP, for RFC-5424 (IETF-syslog) formatted traffic
+    # 6514 TCP, for TLS-encrypted traffic
+    default-network-drivers();
+};
+destination d_ewmm {
+    syslog-ng(server("logs.hippo-acoustic.ts.net"));
+};
+log { source(s_internal); source(s_system); source(s_network); destination(d_ewmm); };
+log {source(s_internal); destination{ stdout(); }; };
+###
+
+sudo systemctl enable syslog-ng
+sudo systemctl restart syslog-ng
+```
+
+## How to configure a Mikrotik to send data:
+
+```
+/system logging action
+set 3 cef-event-delimiter="" remote=192.168.86.100 remote-log-format=cef remote-protocol=tcp src-address=CHANGEMETOTHEIPADDRESSOFTHISROUTER
+/system logging
+set 0 action=remote prefix=:Info
+set 1 action=remote prefix=:Error
+set 2 action=remote prefix=:Warning
+set 3 action=remote prefix=:Critical
+add action=remote disabled=no prefix=:Firewall topics=firewall
+add action=remote disabled=no prefix=:Account topics=account
+add action=remote disabled=no prefix=:Caps topics=caps
+add action=remote disabled=no prefix=:Wireless topics=wireless
+```
